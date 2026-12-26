@@ -39,9 +39,10 @@ On 26 December 2026 the Revenue Department's VAT service answered "not found" fo
 - Call it from your server and cache the answer. The Revenue Department does not allow calls from a browser, and we found no published rate limit.
 - Let people type the details themselves when a service is down.
 - The e-Tax service sometimes takes 5 seconds. If you only need a name and address, call `vat()` first.
+- DBD may refuse servers outside Thailand. It answered us from Thailand and gave GitHub's servers HTTP 403. The Revenue Department answered both.
 - DBD addresses have no postal code.
 - A person's tax ID is their national ID number. Treat the answer as personal data.
 
-`npm run mock` replays recorded answers for your tests. All five languages must give the same answers against it, and CI asks the real services every Monday.
+`npm run mock` replays recorded answers for your tests. All five languages must give the same answers against it, and CI asks the real Revenue Department services every Monday.
 
 Not affiliated with the Revenue Department or DBD. [MIT](LICENSE)
