@@ -25,12 +25,12 @@ async function find(id: string): Promise<Buyer> {
 }
 
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url!, 'http://localhost');
+  const path = req.url!.split('?')[0]!;
   const send = (status: number, body: unknown) => res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(body));
-  if (url.pathname === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page);
-  if (!url.pathname.startsWith('/api/tax-id/')) return send(404, { error: 'not_found' });
+  if (path === '/') return res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page);
+  if (!path.startsWith('/api/tax-id/')) return send(404, { error: 'not_found' });
   try {
-    send(200, await find(decodeURIComponent(url.pathname.slice('/api/tax-id/'.length))));
+    send(200, await find(decodeURIComponent(path.slice('/api/tax-id/'.length))));
   } catch (e) {
     const code = e instanceof TaxIdError ? e.code : e instanceof URIError ? 'invalid_id' : 'unavailable';
     send(code === 'invalid_id' ? 400 : 502, { error: code });
