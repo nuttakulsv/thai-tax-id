@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5f4">
+<title>ขอใบกำกับภาษี</title>
+<style>
+  :root { --ink: #17231f; --muted: #56655f; --line: #7f8f88; --page: #f3f5f4; --main: #0b6b4f; --bad: #b3261e; --wait: #7a4b00; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 400 1rem/1.6 "Noto Sans Thai", "Sukhumvit Set", "Leelawadee UI", system-ui, sans-serif; padding: max(2.5rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 3rem max(1.25rem, env(safe-area-inset-left)); }
+  main { max-width: 35rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; line-height: 1.35; text-wrap: balance; }
+  h1 + p { color: var(--muted); margin: .25rem 0 2rem; }
+  form { display: grid; gap: 1.25rem; }
+  label { display: block; font-weight: 600; margin-bottom: .375rem; }
+  input, textarea { width: 100%; min-height: 3rem; padding: .625rem .875rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  textarea { resize: vertical; display: block; }
+  input:hover, textarea:hover { border-color: var(--muted); }
+  :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+  [aria-invalid=true] { border-color: var(--bad); }
+  .id { display: flex; gap: .625rem; }
+  .id input { flex: 1; min-width: 0; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  button { min-height: 3rem; padding: 0 1.25rem; font: inherit; font-weight: 600; color: #fff; background: var(--main); border: 0; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #08523d; }
+  #status { min-height: 1.6em; margin-top: .5rem; color: var(--muted); overflow-wrap: anywhere; }
+  #status[data-kind=ok] { color: var(--main); }
+  #status[data-kind=bad] { color: var(--bad); }
+  #status[data-kind=wait] { color: var(--wait); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .try { color: var(--muted); margin-top: 2rem; }
+  .try a { color: var(--main); display: inline-block; padding: .25rem 0; margin-right: 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ขอใบกำกับภาษี</h1>
+  <p>กรอกเลขผู้เสียภาษี แล้วระบบจะเติมชื่อกับที่อยู่ให้ แก้ได้ทุกช่อง</p>
+  <form id="form">
+    <div>
+      <label for="id">เลขประจำตัวผู้เสียภาษี 13 หลัก</label>
+      <div class="id">
+        <input id="id" name="taxId" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="status">
+        <button>ค้นหา</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+    <div><label for="name">ชื่อผู้ซื้อ</label><input id="name" name="name" autocomplete="organization"></div>
+    <div><label for="address">ที่อยู่</label><textarea id="address" name="address" rows="3" autocomplete="street-address"></textarea></div>
+    <div class="two">
+      <div><label for="branch">สาขา</label><input id="branch" name="branch" autocomplete="off"></div>
+      <div><label for="postcode">รหัสไปรษณีย์</label><input id="postcode" name="postcode" inputmode="numeric" autocomplete="postal-code"></div>
+    </div>
+  </form>
+  <p class="try">ลองกับบริษัทในตลาดหลักทรัพย์<br><a href="?id=0107542000011">ซีพี ออลล์</a><a href="?id=0107536000315">ธนาคารกสิกรไทย</a><a href="?id=0107544000108">ปตท.</a></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let running;
+  const filled = {}; // what we filled in, so a new search clears it but keeps what the person typed
+  const fill = (values) => {
+    for (const key of ['name', 'address', 'branch', 'postcode']) {
+      if ($(key).value === (filled[key] ?? '')) $(key).value = filled[key] = values[key] ?? '';
+    }
+  };
+  const say = (kind, text) => {
+    $('status').dataset.kind = kind;
+    $('status').textContent = text;
+    $('id').setAttribute('aria-invalid', kind === 'bad');
+  };
+  async function search() {
+    running?.abort();
+    const request = (running = new AbortController());
+    fill({});
+    say('', 'กำลังค้นหา…');
+    try {
+      const res = await fetch('/api/tax-id/' + encodeURIComponent($('id').value), { signal: request.signal });
+      const t = await res.json();
+      if (res.status === 400) return say('bad', 'เลขไม่ถูกต้อง ตรวจว่าครบ 13 หลักและพิมพ์ไม่ผิด');
+      if (!res.ok) return say('wait', 'ระบบของหน่วยงานไม่ตอบ ลองอีกครั้ง หรือกรอกเองได้เลย');
+      history.replaceState(null, '', '?id=' + t.taxId);
+      if (!t.name) return say('wait', 'ไม่พบข้อมูลของเลขนี้ กรอกเองได้เลย');
+      fill({
+        name: t.name,
+        address: (t.address?.full ?? '').replace(/ \d{5}$/, ''),
+        postcode: t.address?.postcode,
+        branch: t.branch ? 'สำนักงานใหญ่' : '',
+      });
+      const vat = t.vat ? 'จดทะเบียน VAT แล้ว' : t.vat === null ? 'ยังตรวจ VAT ไม่ได้ ระบบบางส่วนไม่ตอบ' : 'ไม่พบการจดทะเบียน VAT';
+      say(t.vat ? 'ok' : 'wait', vat + (t.address?.postcode ? '' : ' กรอกสาขาและรหัสไปรษณีย์เพิ่มเอง'));
+    } catch (e) {
+      if (e.name !== 'AbortError') say('wait', 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองอีกครั้ง');
+    }
+  }
+  $('form').addEventListener('submit', (e) => { e.preventDefault(); search(); });
+  $('id').addEventListener('input', () => { running?.abort(); say('', ''); if ($('id').value.replace(/[\s-]/g, '').length === 13) search(); });
+  const id = new URLSearchParams(location.search).get('id');
+  if (id) { $('id').value = id; search(); }
+</script>
+</body>
+</html>

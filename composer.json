@@ -1,0 +1,8 @@
+{
+  "name": "nuttakulsv/thai-tax-id",
+  "description": "Look up a Thai tax ID: VAT registration, company data and e-Tax status from the Revenue Department and DBD. No API key.",
+  "type": "library",
+  "license": "MIT",
+  "require": { "php": ">=8.1", "ext-curl": "*", "ext-json": "*", "ext-simplexml": "*" },
+  "autoload": { "classmap": ["php/src/"] }
+}

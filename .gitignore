@@ -1,0 +1,9 @@
+node_modules
+dist
+target
+vendor
+__pycache__
+*.egg-info
+build
+.venv
+.DS_Store
