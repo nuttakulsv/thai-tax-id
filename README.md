@@ -167,6 +167,6 @@ System.out.println(t.name() + " " + t.vat());
 
 ## โปรเจกต์ที่เกี่ยวข้อง
 
-[bahttext](https://github.com/nuttakulsv/bahttext) จำนวนเงินเป็นตัวหนังสือ · [thaid](https://github.com/nuttakulsv/thaid) ล็อกอินด้วย ThaID · [tangrath-login](https://github.com/nuttakulsv/tangrath-login) ล็อกอินด้วยทางรัฐ
+[thai-etax-invoice](https://github.com/nuttakulsv/thai-etax-invoice) สร้างและเซ็น XML ของ e-Tax Invoice · [bahttext](https://github.com/nuttakulsv/bahttext) จำนวนเงินเป็นตัวหนังสือ · [thaid](https://github.com/nuttakulsv/thaid) ล็อกอินด้วย ThaID · [tangrath-login](https://github.com/nuttakulsv/tangrath-login) ล็อกอินด้วยทางรัฐ
 
 [MIT](LICENSE) ถ้าช่วยให้ลูกค้าคุณกรอกฟอร์มน้อยลง กดดาวให้ด้วยนะครับ
